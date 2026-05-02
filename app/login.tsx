@@ -17,7 +17,7 @@ import { router } from 'expo-router';
 import useAuthStore from '../store/authStore';
 
 const QUICK_FILL = {
-   email: 'bob@nagar.dev',
+   email: 'Employee@gmail.com',
    password: 'Employee@1234',
 };
 

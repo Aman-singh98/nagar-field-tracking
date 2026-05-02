@@ -10,6 +10,24 @@ import { EmployeeLocation } from '../types/location';
 export const getLatestLocations = async (): Promise<EmployeeLocation[]> => {
    const response = await client.get('/locations/latest');
 
-   const data = response.data?.data ?? response.data ?? [];
+   const data = response.data?.locations ?? response.data ?? [];
    return Array.isArray(data) ? data : [];
+};
+
+
+/**
+ * Sends a single GPS point to the backend.
+ * POST /api/v1/locations
+ */
+export const sendLocation = async (payload: {
+   assignmentId: string;
+   lat: number;
+   lng: number;
+   accuracy?: number;
+   speed?: number;
+   altitude?: number;
+   heading?: number;
+   timestamp: string;
+}): Promise<void> => {
+   await client.post('/locations', payload);
 };

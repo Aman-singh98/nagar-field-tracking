@@ -3,7 +3,7 @@ import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'ax
 import { ApiError } from '../types/api';
 import { getToken } from './tokenStore';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://192.168.1.100:3000/api';
+export const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://192.168.1.100:3000/api';
 
 const client: AxiosInstance = axios.create({
    baseURL: BASE_URL,

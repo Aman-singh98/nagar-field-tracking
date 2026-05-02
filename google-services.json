@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "229810819103",
+    "project_id": "nagar-ab195",
+    "storage_bucket": "nagar-ab195.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:229810819103:android:2a398da1a4e6ef3b6f852a",
+        "android_client_info": {
+          "package_name": "com.aman_singh001.AdminDashboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhuh4CVZH-gn972Wlz97mQcUs7Ohcf3JM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

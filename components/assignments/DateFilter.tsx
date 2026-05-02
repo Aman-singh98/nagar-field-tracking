@@ -33,8 +33,18 @@ const DateFilter: React.FC<Props> = ({ selectedDate, onChange }) => {
                mode="date"
                display={Platform.OS === 'ios' ? 'inline' : 'default'}
                maximumDate={new Date()}
-               onValueChange={handleValueChange}
+               onChange={(_event, date) => {
+                  if (Platform.OS === 'android') setShowPicker(false);
+                  if (date) onChange(format(date, 'yyyy-MM-dd'));
+               }}
             />
+            // <DateTimePicker
+            //    value={parsedDate}
+            //    mode="date"
+            //    display={Platform.OS === 'ios' ? 'inline' : 'default'}
+            //    maximumDate={new Date()}
+            //    onValueChange={handleValueChange}
+            // />
          )}
       </View>
    );

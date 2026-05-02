@@ -1,9 +1,23 @@
+import '../tasks/backgroundLocation';
 import { useEffect, useRef } from 'react';
 import { Tabs, router, useSegments } from 'expo-router';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, Platform } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import useAuthStore from '../store/authStore';
 import { useConsentStore } from '../store/consentStore';
+import { initLocationQueueDb } from '../services/locationQueueDb';
+import { startConnectivityListener, syncPendingPoints } from '../services/locationSyncService';
+import { useFCM } from '../hooks/useFCM';
+
+import * as TaskManager from 'expo-task-manager';
+
+useEffect(() => {
+   if (Platform.OS === 'web') return;
+   initLocationQueueDb();
+   syncPendingPoints();
+   const unsubscribeConnectivity = startConnectivityListener();
+   return () => { unsubscribeConnectivity(); };
+}, []);
 
 // ─── Auth + Consent Guard ─────────────────────────────────────────────────────
 function AuthGuard() {
@@ -41,12 +55,10 @@ function TabIcon({ focused, icon, label, accentColor }: TabIconProps) {
    const bgAnim = useRef(new Animated.Value(focused ? 1 : 0)).current;
 
    useEffect(() => {
-      // Native driver: scale + dot underline
       Animated.parallel([
          Animated.spring(scaleAnim, { toValue: focused ? 1.15 : 1, useNativeDriver: true, tension: 260, friction: 16 }),
          Animated.spring(dotAnim, { toValue: focused ? 1 : 0, useNativeDriver: true, tension: 200, friction: 18 }),
       ]).start();
-      // JS driver: background colour (separate — cannot mix with native)
       Animated.timing(bgAnim, { toValue: focused ? 1 : 0, duration: 200, useNativeDriver: false }).start();
    }, [focused]);
 
@@ -75,10 +87,10 @@ function TabIcon({ focused, icon, label, accentColor }: TabIconProps) {
 }
 
 const T = StyleSheet.create({
-   wrap: { alignItems: 'center', width: 90, paddingTop: 5 },
+   wrap: { alignItems: 'center', width: 72, paddingTop: 5 }, // ← narrowed from 90 to fit 5 tabs
    pill: { width: 50, height: 34, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
    emoji: { fontSize: 22 },
-   label: { fontSize: 10.5, letterSpacing: 0.1 },
+   label: { fontSize: 10, letterSpacing: 0.1 },               // ← 10.5→10 for 5 tab labels
    dot: { width: 18, height: 3, borderRadius: 2, marginTop: 4 },
 });
 
@@ -86,6 +98,18 @@ const T = StyleSheet.create({
 export default function RootLayout() {
    const insets = useSafeAreaInsets();
    const TAB_CONTENT = 60;
+
+   useFCM();
+
+   useEffect(() => {
+      const check = async () => {
+         if (Platform.OS === 'web') return;
+         await new Promise(resolve => setTimeout(resolve, 2000));
+         const tasks = await TaskManager.getRegisteredTasksAsync();
+         console.log('[Day71] Registered tasks:', JSON.stringify(tasks, null, 2));
+      };
+      check();
+   }, []);
 
    return (
       <SafeAreaProvider>
@@ -109,14 +133,14 @@ export default function RootLayout() {
                },
             }}
          >
-            {/* ── Hidden routes ── */}
+            {/* ── Hidden routes (no tab icon) ── */}
             <Tabs.Screen name="login" options={{ href: null }} />
             <Tabs.Screen name="index" options={{ href: null }} />
             <Tabs.Screen name="assignments/[id]" options={{ href: null }} />
             <Tabs.Screen name="consent" options={{ href: null }} />
             <Tabs.Screen name="privacy" options={{ href: null }} />
 
-            {/* ── Tab 1: Live Map ── */}
+            {/* ── Tab 1: Live Map (admin — existing) ── */}
             <Tabs.Screen
                name="livemap"
                options={{
@@ -131,12 +155,32 @@ export default function RootLayout() {
                name="assignments/index"
                options={{
                   tabBarIcon: ({ focused }) => (
-                     <TabIcon focused={focused} icon="📋" label="Assignments" accentColor="#4F46E5" />
+                     <TabIcon focused={focused} icon="📋" label="Routes" accentColor="#4F46E5" />
                   ),
                }}
             />
 
-            {/* ── Tab 3: Profile / Account ── */}
+            {/* ── Tab 3: My Map — F018 (NEW) ── */}
+            <Tabs.Screen
+               name="mymap"
+               options={{
+                  tabBarIcon: ({ focused }) => (
+                     <TabIcon focused={focused} icon="📍" label="My Map" accentColor="#059669" />
+                  ),
+               }}
+            />
+
+            {/* ── Tab 4: History — F022 (NEW) ── */}
+            <Tabs.Screen
+               name="history"
+               options={{
+                  tabBarIcon: ({ focused }) => (
+                     <TabIcon focused={focused} icon="🕐" label="History" accentColor="#D97706" />
+                  ),
+               }}
+            />
+
+            {/* ── Tab 5: Profile ── */}
             <Tabs.Screen
                name="profile"
                options={{

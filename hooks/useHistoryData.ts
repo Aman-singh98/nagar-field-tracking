@@ -1,0 +1,55 @@
+// hooks/useHistoryData.ts
+// Fetches employee attendance history from GET /reports/employee-history
+
+import { useState, useEffect, useCallback } from 'react';
+import client from '../api/client';
+import useAuthStore from '../store/authStore';
+import { HistorySession, HistoryCenter } from '../types/map.types';
+
+// ─── Normalise raw API → HistorySession ───────────────────────────────────────
+const normaliseCenter = (raw: any): HistoryCenter => ({
+   id: String(raw._id ?? raw.id ?? ''),
+   name: raw.name ?? '',
+   address: raw.address ?? '',
+   visitStatus: raw.visitStatus ?? 'pending',
+   visitedAt: raw.visitedAt ?? null,
+});
+
+const normaliseSession = (raw: any): HistorySession => ({
+   id: String(raw._id ?? raw.id ?? ''),
+   date: (raw.date ?? '').split('T')[0],
+   hoursWorked: raw.hoursWorked ?? raw.totalHours ?? 0,
+   distanceKm: raw.distanceKm ?? raw.totalDistanceKm ?? 0,
+   centersVisited: raw.centersVisited ?? 0,
+   centersTotal: raw.centersTotal ?? 0,
+   centers: Array.isArray(raw.centers) ? raw.centers.map(normaliseCenter) : [],
+});
+
+// ─── Hook ─────────────────────────────────────────────────────────────────────
+export const useHistoryData = () => {
+   const employeeId = useAuthStore(s => s.user?.id ?? '');
+   const [sessions, setSessions] = useState<HistorySession[]>([]);
+   const [isLoading, setIsLoading] = useState(false);
+   const [error, setError] = useState<string | null>(null);
+
+   const fetch = useCallback(async () => {
+      if (!employeeId) return;
+      setIsLoading(true);
+      setError(null);
+      try {
+         const res = await client.get('/reports/employee-history', {
+            params: { employeeId, lastDays: 30 },
+         });
+         const raw = res.data?.sessions ?? res.data?.data ?? res.data ?? [];
+         setSessions(Array.isArray(raw) ? raw.map(normaliseSession) : []);
+      } catch (err: any) {
+         setError(err?.response?.data?.message ?? err?.message ?? 'Failed to load history');
+      } finally {
+         setIsLoading(false);
+      }
+   }, [employeeId]);
+
+   useEffect(() => { fetch(); }, [fetch]);
+
+   return { sessions, isLoading, error, refetch: fetch };
+};

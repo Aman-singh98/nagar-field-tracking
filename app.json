@@ -1,43 +1,72 @@
 {
-  "expo": {
-    "scheme": "AdminDashboard",
-    "name": "AdminDashboard",
-    "slug": "AdminDashboard",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png",
-      "bundler": "metro"
-    },
-    "plugins": [
-      "expo-router",
-      "expo-secure-store"
-    ],
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "835d8635-8e7c-45cf-81af-de210f546c72"
-      }
-    },
-    "owner": "aman_singh001"
-  }
+	"expo": {
+		"scheme": "admindashboard",
+		"name": "AdminDashboard",
+		"slug": "AdminDashboard",
+		"version": "1.0.0",
+		"orientation": "portrait",
+		"icon": "./assets/icon.png",
+		"userInterfaceStyle": "light",
+		"newArchEnabled": true,
+		"splash": {
+			"image": "./assets/splash-icon.png",
+			"resizeMode": "contain",
+			"backgroundColor": "#ffffff"
+		},
+		"ios": {
+			"googleServicesFile": "./GoogleService-Info.plist",
+			"supportsTablet": true
+		},
+		"android": {
+			"googleServicesFile": "./google-services.json",
+			"config": {
+				"googleMaps": {
+					"apiKey": "AIzaSyAhuh4CVZH-gn972Wlz97mQcUs7Ohcf3JM"
+				}
+			},
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/adaptive-icon.png",
+				"backgroundColor": "#ffffff"
+			},
+			"edgeToEdgeEnabled": true,
+			"predictiveBackGestureEnabled": false,
+			"package": "com.aman_singh001.AdminDashboard",
+			"permissions": [
+				"ACCESS_FINE_LOCATION",
+				"ACCESS_COARSE_LOCATION",
+				"ACCESS_BACKGROUND_LOCATION",
+				"FOREGROUND_SERVICE",
+				"FOREGROUND_SERVICE_LOCATION"
+			]
+		},
+		"web": {
+			"favicon": "./assets/favicon.png",
+			"bundler": "metro"
+		},
+		"plugins": [
+			"expo-router",
+			"expo-secure-store",
+			[
+				"expo-location",
+				{
+					"locationAlwaysAndWhenInUsePermission": "This app tracks your location during your work shift to record center visits.",
+					"locationAlwaysPermission": "This app needs background location to track your route while your screen is off.",
+					"locationWhenInUsePermission": "This app needs location to track your assigned route.",
+					"isAndroidBackgroundLocationEnabled": true,
+					"isAndroidForegroundServiceEnabled": true
+				}
+			],
+			"@react-native-community/datetimepicker",
+			"expo-sqlite",
+			"@react-native-firebase/app",
+			"@react-native-firebase/messaging"
+		],
+		"extra": {
+			"router": {},
+			"eas": {
+				"projectId": "47adc059-67b3-4b20-8166-784a1faac57d"
+			}
+		},
+		"owner": "amansingh001"
+	}
 }
