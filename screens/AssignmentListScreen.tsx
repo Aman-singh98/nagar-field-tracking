@@ -46,6 +46,7 @@ const AssignmentListScreen: React.FC = () => {
    const { selectedDate, setSelectedDate } = useFilterStore();
    const { assignments, isLoading, error, refetch } = useAssignments(selectedDate);
    const { status: permStatus, requestPermission, recheckPermission } = useLocationPermission();
+   console.log("assignments in Routes Tab:", JSON.stringify(assignments))
 
    const scrollY = useRef(new Animated.Value(0)).current;
    const listOpacity = useRef(new Animated.Value(0)).current;

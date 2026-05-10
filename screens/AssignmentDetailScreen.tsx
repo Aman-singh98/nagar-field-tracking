@@ -23,6 +23,7 @@ import { RouteCenter } from '../types/assignment';
 import { formatDisplayDate, formatTime } from '../utils/dateHelpers';
 import { useLocationTracking } from '../hooks/useLocationTracking';
 
+
 // ── Week 20 additions ────────────────────────────────────────────────────────
 import { useVisitSocket } from '../hooks/useVisitSocket';
 import { useEndDuty } from '../hooks/useEndDuty';
@@ -31,6 +32,9 @@ import Toast from '../components/common/Toast';
 import TrackingStatusIndicator from '../components/home/TrackingStatusIndicator';
 import { useAssignmentStore } from '../store/assignmentStore';
 import { useTrackingStore } from '../store/trackingStore';
+import { haversineDistance } from '../utils/haversine';
+import { socketService } from '../services/socketService';
+
 
 const AssignmentDetailScreen: React.FC = () => {
    const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,12 +46,15 @@ const AssignmentDetailScreen: React.FC = () => {
    // ── Week 20 hooks ─────────────────────────────────────────────────────────
    const isDutyActive   = assignment?.status === 'Active';
    const isTracking     = useTrackingStore(s => s.isTracking);
+   const lastLocation   = useTrackingStore(s => s.lastLocation);
    const sessionSummary = useAssignmentStore(s => s.sessionSummary);
    const clearSummary   = useAssignmentStore(s => s.setSessionSummary);
    const { handleEndDuty, isEnding } = useEndDuty();
 
    // F017 — Connect socket while this screen is mounted and duty is active
-   useVisitSocket(isDutyActive);
+   // useVisitSocket(assignment?.id, isDutyActive);
+   useVisitSocket(assignment?.id);
+
 
    // Entrance animation (unchanged from original)
    const contentSlide = useRef(new Animated.Value(30)).current;
@@ -83,6 +90,58 @@ const AssignmentDetailScreen: React.FC = () => {
       );
    }, [handleEndDuty]);
 
+   // Create a mapped array for the current location to show the user's pin
+   const currentLocations = React.useMemo(() => {
+      if (!lastLocation || !assignment) return undefined;
+      return [{
+         employeeId: assignment.employeeId,
+         employeeName: assignment.employeeName,
+         latitude: lastLocation.coords.latitude,
+         longitude: lastLocation.coords.longitude,
+         accuracy: lastLocation.coords.accuracy ?? undefined,
+         updatedAt: new Date(lastLocation.timestamp).toISOString(),
+         serverTime: new Date(lastLocation.timestamp).toISOString(), // Used by Leaflet template
+      } as any];
+   }, [lastLocation, assignment]);
+
+ useEffect(() => {
+   if (!lastLocation || !assignment) {
+      console.log('[Proximity] skipped — lastLocation:', !!lastLocation, 'assignment:', !!assignment);
+      return;
+   }
+
+  const { latitude, longitude } = lastLocation.coords;
+      console.log('[Proximity] my coords:', latitude, longitude);
+      console.log('[Proximity] centers:', assignment.routeCenters.map(c => ({
+         name: c.name,
+         lat: c.latitude,
+         lng: c.longitude,
+         radius: c.geofenceRadius,
+         status: c.visitStatus,
+      })));
+
+  assignment.routeCenters.forEach((center) => {
+    if (center.visitStatus === 'Visited') return; // skip already visited
+
+    const dist = haversineDistance(
+      latitude, longitude,
+      center.latitude, center.longitude,
+    );
+    console.log(`[Proximity] dist to "${center.name}": ${Math.round(dist)}m (radius: ${center.geofenceRadius}m)`);
+
+
+    if (dist <= center.geofenceRadius) {
+      // 1. Optimistically update local store
+      useAssignmentStore.getState().updateCenterVisitStatus(
+        center.id, 'Visited', new Date().toISOString(),
+      );
+
+      // 2. Tell server via socket
+      socketService.markVisit(center.id, assignment.id);
+    }
+  });
+}, [lastLocation, assignment]);
+
    // ─── Route stop row (unchanged) ───────────────────────────────────────────
    const renderRouteCenter: ListRenderItem<RouteCenter> = useCallback(
       ({ item, index }) => <RouteCenterRow item={item} index={index} />,
@@ -91,19 +150,16 @@ const AssignmentDetailScreen: React.FC = () => {
    const keyExtractor = useCallback((item: RouteCenter) => item.id, []);
 
    // ─── List header ──────────────────────────────────────────────────────────
-   const ListHeader = useCallback(() => {
-      if (!assignment) return null;
+   const ListHeader = () => {
+   if (!assignment) return null;
 
-      const visited  = assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length;
-      const missed   = assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length;
-      const total    = assignment.routeCenters.length;
-      const pct      = total > 0 ? Math.round((visited / total) * 100) : 0;
-      const progressColor = missed > 0 ? '#dc2626' : pct === 100 ? '#16a34a' : '#4F46E5';
-
-      return (
-         <Animated.View style={{ opacity: contentFade, transform: [{ translateY: contentSlide }] }}>
+   return (
+        <Animated.View style={{ opacity: contentFade, transform: [{ translateY: contentSlide }] }}>
             <View style={styles.mapContainer}>
-               <LiveMap routeCenters={assignment.routeCenters} />
+               <LiveMap
+                  routeCenters={assignment.routeCenters}
+                  locations={currentLocations}
+               />
             </View>
 
             <View style={styles.metaCard}>
@@ -125,21 +181,27 @@ const AssignmentDetailScreen: React.FC = () => {
                </View>
                <View style={styles.progressSection}>
                   <View style={styles.progressLabelRow}>
-                     <Text style={styles.progressLabel}>{visited} of {total} stops visited</Text>
-                     <Text style={[styles.progressPct, { color: progressColor }]}>{pct}%</Text>
+                     <Text style={styles.progressLabel}>
+                        {assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length} of {assignment.routeCenters.length} stops visited
+                     </Text>
+                     <Text style={[styles.progressPct, { color: assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length > 0 ? '#dc2626' : assignment.routeCenters.every(c => c.visitStatus === 'Visited') ? '#16a34a' : '#4F46E5' }]}>
+                        {assignment.routeCenters.length > 0 ? Math.round((assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length / assignment.routeCenters.length) * 100) : 0}%
+                     </Text>
                   </View>
                   <View style={styles.progressTrack}>
-                     <Animated.View style={[styles.progressFill, { width: `${pct}%`, backgroundColor: progressColor }]} />
+                     <View style={[styles.progressFill, {
+                        width: `${assignment.routeCenters.length > 0 ? Math.round((assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length / assignment.routeCenters.length) * 100) : 0}%`,
+                        backgroundColor: assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length > 0 ? '#dc2626' : '#4F46E5'
+                     }]} />
                   </View>
                   <View style={styles.stopChipRow}>
-                     <MiniChip value={visited}           label="Visited" color="#16a34a" bg="#dcfce7" />
-                     <MiniChip value={total-visited-missed} label="Pending" color="#d97706" bg="#fef9c3" />
-                     <MiniChip value={missed}            label="Missed"  color="#dc2626" bg="#fee2e2" />
+                     <MiniChip value={assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length} label="Visited" color="#16a34a" bg="#dcfce7" />
+                     <MiniChip value={assignment.routeCenters.filter(c => c.visitStatus === 'Pending').length} label="Pending" color="#d97706" bg="#fef9c3" />
+                     <MiniChip value={assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length} label="Missed" color="#dc2626" bg="#fee2e2" />
                   </View>
                </View>
             </View>
 
-            {/* ── F013 Tracking indicator + End Duty button ── */}
             {isDutyActive && (
                <View style={styles.dutyFooter}>
                   <TrackingStatusIndicator isTracking={isTracking} />
@@ -156,10 +218,82 @@ const AssignmentDetailScreen: React.FC = () => {
                </View>
             )}
 
-            <Text style={styles.sectionTitle}>Route stops ({total})</Text>
+            <Text style={styles.sectionTitle}>Route stops ({assignment.routeCenters.length})</Text>
          </Animated.View>
-      );
-   }, [assignment, contentFade, contentSlide, isDutyActive, isTracking, isEnding, handleEndDutyPress]);
+   );
+};
+   // const ListHeader = useCallback(() => {
+   //    if (!assignment) return null;
+
+   //    const visited  = assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length;
+   //    const missed   = assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length;
+   //    const total    = assignment.routeCenters.length;
+   //    const pct      = total > 0 ? Math.round((visited / total) * 100) : 0;
+   //    const progressColor = missed > 0 ? '#dc2626' : pct === 100 ? '#16a34a' : '#4F46E5';
+
+   //    return (
+   //       <Animated.View style={{ opacity: contentFade, transform: [{ translateY: contentSlide }] }}>
+   //          <View style={styles.mapContainer}>
+   //             <LiveMap 
+   //                routeCenters={assignment.routeCenters} 
+   //                locations={currentLocations} 
+   //             />
+   //          </View>
+
+   //          <View style={styles.metaCard}>
+   //             <View style={styles.metaTitleRow}>
+   //                <Text style={styles.assignmentTitle} numberOfLines={2}>{assignment.title}</Text>
+   //                <StatusPill status={assignment.status} />
+   //             </View>
+   //             <View style={styles.infoRow}>
+   //                <View style={styles.infoChip}>
+   //                   <Text style={styles.infoChipIcon}>👤</Text>
+   //                   <Text style={styles.infoChipText}>{assignment.employeeName}</Text>
+   //                </View>
+   //                <View style={styles.infoChip}>
+   //                   <Text style={styles.infoChipIcon}>📅</Text>
+   //                   <Text style={styles.infoChipText}>
+   //                      {formatDisplayDate(assignment.date + 'T00:00:00')}
+   //                   </Text>
+   //                </View>
+   //             </View>
+   //             <View style={styles.progressSection}>
+   //                <View style={styles.progressLabelRow}>
+   //                   <Text style={styles.progressLabel}>{visited} of {total} stops visited</Text>
+   //                   <Text style={[styles.progressPct, { color: progressColor }]}>{pct}%</Text>
+   //                </View>
+   //                <View style={styles.progressTrack}>
+   //                   <Animated.View style={[styles.progressFill, { width: `${pct}%`, backgroundColor: progressColor }]} />
+   //                </View>
+   //                <View style={styles.stopChipRow}>
+   //                   <MiniChip value={visited}           label="Visited" color="#16a34a" bg="#dcfce7" />
+   //                   <MiniChip value={total-visited-missed} label="Pending" color="#d97706" bg="#fef9c3" />
+   //                   <MiniChip value={missed}            label="Missed"  color="#dc2626" bg="#fee2e2" />
+   //                </View>
+   //             </View>
+   //          </View>
+
+   //          {/* ── F013 Tracking indicator + End Duty button ── */}
+   //          {isDutyActive && (
+   //             <View style={styles.dutyFooter}>
+   //                <TrackingStatusIndicator isTracking={isTracking} />
+   //                <TouchableOpacity
+   //                   style={[styles.endDutyBtn, isEnding && styles.endDutyBtnDisabled]}
+   //                   onPress={handleEndDutyPress}
+   //                   disabled={isEnding}
+   //                   activeOpacity={0.85}
+   //                >
+   //                   <Text style={styles.endDutyText}>
+   //                      {isEnding ? 'Ending…' : '⏹  End Duty'}
+   //                   </Text>
+   //                </TouchableOpacity>
+   //             </View>
+   //          )}
+
+   //          <Text style={styles.sectionTitle}>Route stops ({total})</Text>
+   //       </Animated.View>
+   //    );
+   // }, [assignment, contentFade, contentSlide, isDutyActive, isTracking, isEnding, handleEndDutyPress, currentLocations]);
 
    // ─── Loading / error states ────────────────────────────────────────────────
    if (isLoading) return <LoadingSpinner message="Loading assignment..." />;

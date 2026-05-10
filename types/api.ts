@@ -46,3 +46,12 @@ export const getVisitPinColor = (status: VisitStatus): string => {
    };
    return map[status];
 };
+
+/**
+ * Common API error structure.
+ */
+export interface ApiError {
+   message: string;
+   status: number;
+   code?: string;
+}

@@ -11,13 +11,6 @@ import { useFCM } from '../hooks/useFCM';
 
 import * as TaskManager from 'expo-task-manager';
 
-useEffect(() => {
-   if (Platform.OS === 'web') return;
-   initLocationQueueDb();
-   syncPendingPoints();
-   const unsubscribeConnectivity = startConnectivityListener();
-   return () => { unsubscribeConnectivity(); };
-}, []);
 
 // ─── Auth + Consent Guard ─────────────────────────────────────────────────────
 function AuthGuard() {
@@ -100,6 +93,15 @@ export default function RootLayout() {
    const TAB_CONTENT = 60;
 
    useFCM();
+
+   // ─── DB init + connectivity listener ─────────────────────────────────────
+   useEffect(() => {
+      if (Platform.OS === 'web') return;
+      initLocationQueueDb();
+      syncPendingPoints();
+      const unsubscribeConnectivity = startConnectivityListener();
+      return () => { unsubscribeConnectivity(); };
+   }, []);
 
    useEffect(() => {
       const check = async () => {

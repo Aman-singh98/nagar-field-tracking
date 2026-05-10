@@ -115,8 +115,10 @@ const normalise = (raw: any): Assignment => {
          id: String(c._id),
          name: c.name ?? '',
          address: c.address ?? '',
-         lat: c.lat,
-         lng: c.lng,
+         // lat: c.lat,
+         // lng: c.lng,
+         latitude: c.lat,   // ← matches RouteCenter type
+         longitude: c.lng,  // ← matches RouteCenter type
          geofenceRadius: c.radius,         // radius → geofenceRadius
          order: c.order ?? 0,
          visitStatus: mapVisitStatus(vs?.status ?? 'pending'),
@@ -164,3 +166,4 @@ export const getAssignment = async (id: string): Promise<Assignment> => {
    const raw = response.data?.data?.assignment ?? response.data?.assignment ?? response.data;
    return normalise(raw);
 };
+

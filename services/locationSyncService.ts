@@ -13,14 +13,14 @@
 //   - On NetInfo connectivity change (device comes back online)
 //   - Immediately after each new point is enqueued (optimistic upload)
 
-import NetInfo from '@react-native-community/netinfo';
-import client from '../api/client';
+import NetInfo from "@react-native-community/netinfo";
+import client from "../api/client";
 import {
-   getPendingPoints,
-   markSynced,
-   getPendingCount,
-} from './locationQueueDb';
-import { LocationPostPayload, SyncStatus } from '../types/queue';
+  getPendingPoints,
+  markSynced,
+  getPendingCount,
+} from "./locationQueueDb";
+import { LocationPostPayload, SyncStatus } from "../types/queue";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -44,65 +44,65 @@ const _statusListeners = new Set<(status: SyncStatus) => void>();
  * @returns Number of points successfully uploaded in this cycle
  */
 export const syncPendingPoints = async (): Promise<number> => {
-   if (_isSyncing) return 0;
+  if (_isSyncing) return 0;
 
-   const isConnected = await checkConnectivity();
-   if (!isConnected) return 0;
+  const isConnected = await checkConnectivity();
+  if (!isConnected) return 0;
 
-   const pendingCount = getPendingCount();
-   if (pendingCount === 0) return 0;
+  const pendingCount = getPendingCount();
+  if (pendingCount === 0) return 0;
 
-   _isSyncing = true;
-   notifyListeners('syncing');
+  _isSyncing = true;
+  notifyListeners("syncing");
 
-   let totalUploaded = 0;
+  let totalUploaded = 0;
 
-   try {
-      // Loop until queue is empty or network fails
-      while (true) {
-         const batch = getPendingPoints(BATCH_SIZE);
-         if (batch.length === 0) break;
+  try {
+    // Loop until queue is empty or network fails
+    while (true) {
+      const batch = getPendingPoints(BATCH_SIZE);
+      if (batch.length === 0) break;
 
-         let batchUploaded = 0;
-         let networkFailed = false;
+      let batchUploaded = 0;
+      let networkFailed = false;
 
-         for (const point of batch) {
-            const payload: LocationPostPayload = {
-               pointId: point.id,
-               assignmentId: point.assignmentId,
-               lat: point.lat,
-               lng: point.lng,
-               accuracy: point.accuracy,
-               speed: point.speed,
-               altitude: point.altitude,
-               heading: point.heading,
-               timestamp: point.timestamp,
-            };
+      for (const point of batch) {
+        const payload: LocationPostPayload = {
+          pointId: point.id,
+          assignmentId: point.assignmentId,
+          lat: point.lat,
+          lng: point.lng,
+          accuracy: point.accuracy,
+          speed: point.speed,
+          altitude: point.altitude,
+          heading: point.heading,
+          timestamp: point.timestamp,
+        };
 
-            const success = await uploadPoint(payload);
+        const success = await uploadPoint(payload);
 
-            if (success) {
-               markSynced(point.id);
-               batchUploaded++;
-            } else {
-               // Network failure — stop this cycle, retry on next trigger
-               networkFailed = true;
-               break;
-            }
-         }
-
-         totalUploaded += batchUploaded;
-
-         // Stop if network failed or batch was smaller than limit (queue exhausted)
-         if (networkFailed || batch.length < BATCH_SIZE) break;
+        if (success) {
+          markSynced(point.id);
+          batchUploaded++;
+        } else {
+          // Network failure — stop this cycle, retry on next trigger
+          networkFailed = true;
+          break;
+        }
       }
-   } finally {
-      _isSyncing = false;
-      const remaining = getPendingCount();
-      notifyListeners(remaining === 0 ? 'synced' : 'pending');
-   }
 
-   return totalUploaded;
+      totalUploaded += batchUploaded;
+
+      // Stop if network failed or batch was smaller than limit (queue exhausted)
+      if (networkFailed || batch.length < BATCH_SIZE) break;
+    }
+  } finally {
+    _isSyncing = false;
+    const remaining = getPendingCount();
+    notifyListeners(remaining === 0 ? "synced" : "pending");
+  }
+
+  return totalUploaded;
 };
 
 /**
@@ -112,15 +112,15 @@ export const syncPendingPoints = async (): Promise<number> => {
  * @returns Unsubscribe function — call on component unmount
  */
 export const subscribeSyncStatus = (
-   listener: (status: SyncStatus) => void,
+  listener: (status: SyncStatus) => void,
 ): (() => void) => {
-   _statusListeners.add(listener);
+  _statusListeners.add(listener);
 
-   // Immediately emit current status to new subscriber
-   const pending = getPendingCount();
-   listener(pending === 0 ? 'synced' : 'pending');
+  // Immediately emit current status to new subscriber
+  const pending = getPendingCount();
+  listener(pending === 0 ? "synced" : "pending");
 
-   return () => _statusListeners.delete(listener);
+  return () => _statusListeners.delete(listener);
 };
 
 /**
@@ -131,14 +131,15 @@ export const subscribeSyncStatus = (
  * @returns Unsubscribe function
  */
 export const startConnectivityListener = (): (() => void) => {
-   const unsubscribe = NetInfo.addEventListener((state) => {
-      const isConnected = state.isConnected && state.isInternetReachable !== false;
-      if (isConnected) {
-         syncPendingPoints();
-      }
-   });
+  const unsubscribe = NetInfo.addEventListener((state) => {
+    const isConnected =
+      state.isConnected && state.isInternetReachable !== false;
+    if (isConnected) {
+      syncPendingPoints();
+    }
+  });
 
-   return unsubscribe;
+  return unsubscribe;
 };
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
@@ -149,28 +150,30 @@ export const startConnectivityListener = (): (() => void) => {
  * 409 Conflict (duplicate pointId) is treated as success — idempotent.
  */
 const uploadPoint = async (payload: LocationPostPayload): Promise<boolean> => {
-   try {
-      await client.post('/locations', payload);
-      return true;
-   } catch (error: any) {
-      // 409 = duplicate pointId — backend already has this point
-      if (error?.status === 409) return true;
-      // Any other error — network failure, server error, etc.
-      return false;
-   }
+  try {
+    const res = await client.post("/locations", payload);
+    // console.log("[Sync] Upload response:", JSON.stringify(res.data));
+    return true;
+  } catch (error: any) {
+    console.log("[Sync] Upload failed:", error?.response?.data); 
+    // 409 = duplicate pointId — backend already has this point
+    if (error?.status === 409) return true;
+    // Any other error — network failure, server error, etc.
+    return false;
+  }
 };
 
 /**
  * Checks current network connectivity.
  */
 const checkConnectivity = async (): Promise<boolean> => {
-   const state = await NetInfo.fetch();
-   return !!(state.isConnected && state.isInternetReachable !== false);
+  const state = await NetInfo.fetch();
+  return !!(state.isConnected && state.isInternetReachable !== false);
 };
 
 /**
  * Notifies all registered status listeners.
  */
 const notifyListeners = (status: SyncStatus): void => {
-   _statusListeners.forEach((listener) => listener(status));
+  _statusListeners.forEach((listener) => listener(status));
 };

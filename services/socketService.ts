@@ -20,6 +20,7 @@ export interface VisitUpdatedPayload {
 
 type SocketEventMap = {
    'visit:updated': VisitUpdatedPayload;
+     'visit:mark': { centerId: string; assignmentId: string };  // ← add this
    connect: undefined;
    disconnect: string;
    connect_error: Error;
@@ -33,7 +34,10 @@ class SocketService {
    private socket: Socket | null = null;
 
    connect(): void {
-      if (this.socket?.connected) return;
+      if (this.socket?.connected) {
+         console.log('[SocketService] Already connected');
+         return;
+      }
 
       const token = getToken();
       if (!token) {
@@ -41,7 +45,8 @@ class SocketService {
          return;
       }
 
-      this.socket = io(BASE_URL, {
+      const socketUrl = BASE_URL.replace(/\/api.*$/, ''); // strips /api/v1 → base origin only
+      this.socket = io(socketUrl, {
          auth: { token },
          transports: ['websocket'], // skip polling for mobile perf
          reconnection: true,
@@ -85,6 +90,14 @@ class SocketService {
 
    get isConnected(): boolean {
       return this.socket?.connected ?? false;
+   }
+
+   markVisit(centerId: string, assignmentId: string): void {   // ← add this
+      console.log('[Socket] Emitting visit:mark', { centerId, assignmentId });
+      // this.socket?.emit('visit:mark', { centerId, assignmentId });
+      this.socket?.emit('visit:mark', { centerId, assignmentId }, (ack: any) => {
+         console.log('[Socket] visit:mark ack from server:', ack);
+      });
    }
 }
 

@@ -14,6 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import useAuthStore from '../store/authStore';
+import { useTrackingStore } from '../store/trackingStore';
+import { socketService } from '../services/socketService';
 import { format, parseISO } from 'date-fns';
 
 // Role display config
@@ -47,7 +49,14 @@ const ProfileScreen: React.FC = () => {
       ]).start();
    }, []);
 
+   // Logout button press animation
+   const btnScale = useRef(new Animated.Value(1)).current;
+   const onBtnIn = () => Animated.spring(btnScale, { toValue: 0.97, useNativeDriver: true, tension: 300, friction: 20 }).start();
+   const onBtnOut = () => Animated.spring(btnScale, { toValue: 1, useNativeDriver: true, tension: 300, friction: 20 }).start();
+
    if (!user) return null;
+
+
 
    const role = ROLE_CONFIG[user.role] ?? ROLE_CONFIG.employee;
    const initials = user.name
@@ -66,17 +75,19 @@ const ProfileScreen: React.FC = () => {
       setShowConfirm(false);
       setLoggingOut(true);
       try {
+         // Stop location tracking and socket if active
+         await useTrackingStore.getState().stopTracking();
+         socketService.disconnect();
+
          await logout();
-         router.replace('/login');
       } finally {
          setLoggingOut(false);
       }
    };
 
-   // Logout button press animation
-   const btnScale = useRef(new Animated.Value(1)).current;
-   const onBtnIn = () => Animated.spring(btnScale, { toValue: 0.97, useNativeDriver: true, tension: 300, friction: 20 }).start();
-   const onBtnOut = () => Animated.spring(btnScale, { toValue: 1, useNativeDriver: true, tension: 300, friction: 20 }).start();
+
+
+
 
    return (
       <SafeAreaView style={styles.root} edges={['top']}>

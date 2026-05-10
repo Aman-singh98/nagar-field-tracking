@@ -234,8 +234,17 @@ export const buildLeafletHTML = (): string => `
         bounds.push([lat, lng]);
       });
 
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [40, 40] });
+      // if (bounds.length > 0) {
+      //   map.fitBounds(bounds, { padding: [40, 40] });
+      // }
+
+      // ── FIX: don't fitBounds across all centers, zoom to first unvisited one ──
+      const unvisited = centers.filter(function(c) { return c.visitStatus !== 'Visited'; });
+      const target = unvisited[0] || centers[0];
+      if (target) {
+        const lat = target.lat ?? target.latitude;
+        const lng = target.lng ?? target.longitude;
+        map.setView([lat, lng], 16); // zoom level 16 = street level
       }
     }
 
