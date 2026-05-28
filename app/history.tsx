@@ -106,6 +106,8 @@ const HistoryScreen: React.FC = () => {
    const { sessions, isLoading, error, refetch } = useHistoryData();
    const [expandedId, setExpandedId] = useState<string | null>(sessionId ?? null);
 
+   console.log("sessions in HistoryScreen=>>>>",sessions)
+
    // Auto-scroll to highlighted session on mount
    const listRef = React.useRef<FlatList>(null);
    useEffect(() => {

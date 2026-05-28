@@ -103,18 +103,14 @@ export const useAssignmentStore = create<AssignmentStore>((set, get) => ({
 			);
 
 			// Recompute assignment-level status using correct backend casing
-			const allVisited = updatedCenters.every(c => c.visitStatus === 'visited');
 			const allResolved = updatedCenters.every(
 				c => c.visitStatus === 'visited' || c.visitStatus === 'skipped',
 			);
 			const anyVisited = updatedCenters.some(c => c.visitStatus === 'visited');
 
-			let newStatus = a.status;
-			if (allResolved) {
-				newStatus = 'completed';
-			} else if (anyVisited) {
-				newStatus = 'in_progress';
-			}
+			const newStatus = allResolved ? 'completed'
+				: anyVisited ? 'in_progress'
+					: a.status;
 
 			const updatedAssignment: Assignment = {
 				...a,
@@ -122,6 +118,8 @@ export const useAssignmentStore = create<AssignmentStore>((set, get) => ({
 				status: newStatus,
 			};
 
+			// Also sync the assignments list so AssignmentListScreen
+			// reflects the latest visit progress immediately.
 			const updatedAssignments = state.assignments.map(item =>
 				item.id === a.id ? updatedAssignment : item,
 			);

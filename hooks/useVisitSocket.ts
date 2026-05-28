@@ -4,21 +4,15 @@
 //      Toast display is delegated to ToastService (SRP).
 //      Store updates are delegated to assignmentStore (SRP).
 
+
 import { useEffect, useRef } from 'react';
 import { socketService, VisitUpdatedPayload } from '../services/socketService';
 import { useAssignmentStore } from '../store/assignmentStore';
 import { toastService } from '../services/toastService';
 
-/**
- * Call this hook once in the AssignmentDetailScreen or a duty-active layout.
- * It connects the socket on Start Duty and disconnects on End Duty.
- *
- * @param assignmentId - the ID of the assignment to listen for
- * @param isDutyActive - connect socket only when duty is running
- */
-
 export const useVisitSocket = (
    assignmentId: string | null | undefined,
+   isDutyActive: boolean,
 ): void => {
    const updateCenterVisitStatus = useAssignmentStore(
       (s) => s.updateCenterVisitStatus,
@@ -28,32 +22,81 @@ export const useVisitSocket = (
 
    handlerRef.current = (payload: VisitUpdatedPayload) => {
       console.log('[Socket] visit:updated received', payload);
+
+      // Different assignment ka event — ignore karo
       if (assignmentId && payload.assignmentId !== assignmentId) return;
-      if (payload.status !== 'visited') return;
-      updateCenterVisitStatus(payload.centerId, 'Visited', payload.visitedAt);
+
+      // Backend ne visit reject kiya (e.g. minimum stay not met)
+      if ((payload as any).rejected === true) {
+         console.log('[Socket] Visit rejected:', (payload as any).rejectionReason);
+         updateCenterVisitStatus(payload.centerId, 'Pending', null);
+         toastService.show({
+            type: 'error',
+            message: `Visit rejected: ${(payload as any).rejectionReason ?? 'Try again'}`,
+            duration: 4000,
+         });
+         return;
+      }
+
+      const isVisited =
+         payload.status === 'visited' ||
+         (payload as any).outOfSequence === false;
+
+      if (!isVisited) {
+         console.log('[Socket] visit:updated ignored — not a visited event', payload);
+         return;
+      }
+
+      updateCenterVisitStatus(
+         payload.centerId,
+         'Visited',
+         payload.visitedAt ?? (payload as any).timestamp ?? new Date().toISOString(),
+      );
+
       toastService.show({
          type: 'success',
-         message: `Center visited: ${payload.centerName}`,
+         message: `✅ ${payload.centerName} visited`,
          duration: 3500,
       });
    };
 
    useEffect(() => {
-      if (!assignmentId) return; // only guard: need a valid assignment
+      console.log('[useVisitSocket] triggered — assignmentId:', assignmentId, 'isDutyActive:', isDutyActive);
 
-      console.log('[useVisitSocket] Connecting for assignment:', assignmentId);
+      if (!assignmentId || !isDutyActive) {
+         console.log('[useVisitSocket] Skipping — disconnecting if connected');
+         socketService.disconnect();
+         return;
+      }
+
+      console.log('[useVisitSocket] Connecting socket for assignment:', assignmentId);
       socketService.connect();
 
       const stableHandler = (payload: VisitUpdatedPayload) => handlerRef.current(payload);
       socketService.on('visit:updated', stableHandler);
 
       return () => {
+         console.log('[useVisitSocket] Cleanup — removing listener + disconnecting');
          socketService.off('visit:updated', stableHandler);
          socketService.disconnect();
       };
-   }, [assignmentId]); // re-run only if assignmentId changes
+   }, [assignmentId, isDutyActive]); // ← dono dependencies zaroori hain
 };
 
+
+
+// import { useEffect, useRef } from 'react';
+// import { socketService, VisitUpdatedPayload } from '../services/socketService';
+// import { useAssignmentStore } from '../store/assignmentStore';
+// import { toastService } from '../services/toastService';
+
+// /**
+//  * Call this hook once in the AssignmentDetailScreen or a duty-active layout.
+//  * It connects the socket on Start Duty and disconnects on End Duty.
+//  *
+//  * @param assignmentId - the ID of the assignment to listen for
+//  * @param isDutyActive - connect socket only when duty is running
+//  */
 
 // export const useVisitSocket = (
 //    assignmentId: string | null | undefined,
