@@ -1,16 +1,12 @@
 import React, { useCallback, useRef, useEffect } from 'react';
 import {
    View,
-   FlatList,
    Text,
    StyleSheet,
    RefreshControl,
    ListRenderItem,
    Animated,
-   StatusBar,
-   ScrollView,
-   TouchableOpacity,
-   TouchableWithoutFeedback
+   StatusBar
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
