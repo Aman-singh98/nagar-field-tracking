@@ -27,7 +27,7 @@ const normaliseSession = (raw: any): HistorySession => ({
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 export const useHistoryData = () => {
-   const employeeId = useAuthStore(s => s.user?.id ?? '');
+   const employeeId = useAuthStore(s => s.user?._id ?? '');
    const [sessions, setSessions] = useState<HistorySession[]>([]);
    const [isLoading, setIsLoading] = useState(false);
    const [error, setError] = useState<string | null>(null);
@@ -37,12 +37,16 @@ export const useHistoryData = () => {
       setIsLoading(true);
       setError(null);
       try {
+         console.log("Base URL=>>>>", client.defaults.baseURL);
+         console.log("Full URL=>>>>", `/reports/employee-history?employeeId=${employeeId}&lastDays=30`);
          const res = await client.get('/reports/employee-history', {
             params: { employeeId, lastDays: 30 },
          });
          const raw = res.data?.sessions ?? res.data?.data ?? res.data ?? [];
+         console.log("res in history=>>>>", res.data)
          setSessions(Array.isArray(raw) ? raw.map(normaliseSession) : []);
       } catch (err: any) {
+         console.error('[useHistoryData] API error:', JSON.stringify(err, null, 2));
          setError(err?.response?.data?.message ?? err?.message ?? 'Failed to load history');
       } finally {
          setIsLoading(false);

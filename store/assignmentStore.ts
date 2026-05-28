@@ -105,29 +105,29 @@ export const useAssignmentStore = create<AssignmentStore>((set, get) => ({
    // Called by useVisitSocket when a 'visit:updated' socket event fires.
    // Mutates the center in activeAssignment directly — no API call needed.
    updateCenterVisitStatus: (centerId, status, visitedAt) => {
-      set(state => {
+      set((state: any) => {
          const a = state.activeAssignment;
          if (!a) return state;
 
-         const updatedCenters = a.routeCenters.map(c =>
+         const updatedCenters = a.routeCenters.map((c: any) =>
             c.id === centerId
                ? { ...c, visitStatus: status, visitedAt }
                : c,
          );
 
          // Recompute assignment-level status
-         const allVisited = updatedCenters.every(c =>
-            c.visitStatus === 'Visited' || c.visitStatus === 'visited',
-         );
-         const anyVisited = updatedCenters.some(c =>
-            c.visitStatus === 'Visited' || c.visitStatus === 'visited',
-         );
+         // const allVisited = updatedCenters.every(c =>
+         //    c.visitStatus === 'Visited' || c.visitStatus === 'visited',
+         // );
+         // const anyVisited = updatedCenters.some(c =>
+         //    c.visitStatus === 'Visited' || c.visitStatus === 'visited',
+         // );
 
          return {
             activeAssignment: {
                ...a,
                routeCenters: updatedCenters,
-               status: allVisited ? 'Completed' : anyVisited ? 'Active' : a.status,
+               // status: allVisited ? 'Completed' : anyVisited ? 'Active' : a.status,
             },
          };
       });

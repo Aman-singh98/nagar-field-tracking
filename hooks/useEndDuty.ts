@@ -37,7 +37,7 @@ export const useEndDuty = (): EndDutyState => {
             distanceKm: response.distanceKm ?? 0,
             centersVisited:
                response.centersVisited ??
-               assignment.routeCenters.filter((c) => c.visitStatus === 'visited').length,
+               assignment.routeCenters.filter((c) => c.visitStatus === 'Visited').length,
             centersTotal:
                response.centersTotal ?? assignment.routeCenters.length,
             startedAt: assignment.startedAt ?? new Date().toISOString(),

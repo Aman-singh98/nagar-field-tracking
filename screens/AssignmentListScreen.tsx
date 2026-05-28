@@ -13,7 +13,7 @@ import {
    TouchableWithoutFeedback
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import AssignmentCard from '../components/assignments/AssignmentCard';
 import DateFilter from '../components/assignments/DateFilter';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -46,11 +46,17 @@ const AssignmentListScreen: React.FC = () => {
    const { selectedDate, setSelectedDate } = useFilterStore();
    const { assignments, isLoading, error, refetch } = useAssignments(selectedDate);
    const { status: permStatus, requestPermission, recheckPermission } = useLocationPermission();
-   console.log("assignments in Routes Tab:", JSON.stringify(assignments))
+   // console.log("assignments in Routes Tab:", JSON.stringify(assignments))
 
    const scrollY = useRef(new Animated.Value(0)).current;
    const listOpacity = useRef(new Animated.Value(0)).current;
    const listTranslate = useRef(new Animated.Value(16)).current;
+
+useFocusEffect(
+  useCallback(() => {
+    refetch(); // screen pe focus aane pe fresh data lo
+  }, [refetch])
+);
 
    useEffect(() => {
       if (!isLoading) {
