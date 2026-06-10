@@ -6,7 +6,8 @@ import {
    RefreshControl,
    ListRenderItem,
    Animated,
-   StatusBar
+   StatusBar,
+   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -42,17 +43,16 @@ const AssignmentListScreen: React.FC = () => {
    const { selectedDate, setSelectedDate } = useFilterStore();
    const { assignments, isLoading, error, refetch } = useAssignments(selectedDate);
    const { status: permStatus, requestPermission, recheckPermission } = useLocationPermission();
-   // console.log("assignments in Routes Tab:", JSON.stringify(assignments))
 
    const scrollY = useRef(new Animated.Value(0)).current;
    const listOpacity = useRef(new Animated.Value(0)).current;
    const listTranslate = useRef(new Animated.Value(16)).current;
 
-useFocusEffect(
-  useCallback(() => {
-    refetch(); // screen pe focus aane pe fresh data lo
-  }, [refetch])
-);
+   useFocusEffect(
+      useCallback(() => {
+         refetch(); // screen pe focus aane pe fresh data lo
+      }, [refetch])
+   );
 
    useEffect(() => {
       if (!isLoading) {
@@ -108,7 +108,11 @@ useFocusEffect(
          <View style={styles.topBar}>
             <View style={styles.topBarLeft}>
                <View style={styles.logoChip}>
-                  <Text style={styles.logoLetter}>N</Text>
+                  <Image
+                     source={require('../assets/icon-1024.png')}
+                     style={styles.logoChipImage}
+                     resizeMode="contain"
+                  />
                </View>
                <View>
                   <Text style={styles.greetText}>Hey, {firstName} 👋</Text>
@@ -257,13 +261,14 @@ const styles = StyleSheet.create({
    },
    topBarLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
    logoChip: {
-      width: 40, height: 40, borderRadius: 13,
-      backgroundColor: C.indigo,
+      width: 44, height: 44, borderRadius: 14,
+      backgroundColor: 'rgba(79,70,229,0.06)',
       alignItems: 'center', justifyContent: 'center',
       shadowColor: C.indigo, shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35, shadowRadius: 8, elevation: 6,
+      shadowOpacity: 0.18, shadowRadius: 8, elevation: 5,
+      borderWidth: 1, borderColor: 'rgba(79,70,229,0.1)',
    },
-   logoLetter: { fontSize: 18, fontWeight: '800', color: '#fff' },
+   logoChipImage: { width: 32, height: 32, borderRadius: 9 },
    greetText: { fontSize: 16, fontWeight: '700', color: C.text, letterSpacing: -0.2 },
    trackingRow: { marginTop: 3 },
 

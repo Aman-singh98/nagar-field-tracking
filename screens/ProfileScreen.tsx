@@ -10,6 +10,7 @@ import {
    ScrollView,
    StatusBar,
    Modal,
+   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -95,6 +96,19 @@ const ProfileScreen: React.FC = () => {
 
          {/* ── Header ──────────────────────────────────────────────────── */}
          <View style={styles.header}>
+            <View style={styles.headerBrand}>
+               <View style={styles.logoRing}>
+                  <Image
+                     source={require('../assets/icon-1024.png')}
+                     style={styles.logoImage}
+                     resizeMode="contain"
+                  />
+               </View>
+               <View>
+                  <Text style={styles.brandName}>CoCoTrack</Text>
+                  <Text style={styles.brandTagline}>Field Management System</Text>
+               </View>
+            </View>
             <Text style={styles.headerTitle}>My Profile</Text>
          </View>
 
@@ -272,7 +286,7 @@ const LogoutModal: React.FC<{
                <Text style={modalS.icon}>👋</Text>
                <Text style={modalS.title}>Sign out, {userName}?</Text>
                <Text style={modalS.body}>
-                  You'll be logged out of Nagar. Your assignments and data are safe — just sign back in when you're ready.
+                  You'll be logged out of CoCoTrack. Your assignments and data are safe — just sign back in when you're ready.
                </Text>
 
                {/* Confirm */}
@@ -334,6 +348,28 @@ const styles = StyleSheet.create({
       paddingBottom: 6,
       backgroundColor: '#F5F1EB',
    },
+   headerBrand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 10,
+   },
+   logoRing: {
+      width: 40,
+      height: 40,
+      borderRadius: 11,
+      backgroundColor: 'rgba(79,70,229,0.06)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#4F46E5',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      elevation: 3,
+   },
+   logoImage: { width: 30, height: 30, borderRadius: 8 },
+   brandName: { fontSize: 15, fontWeight: '800', color: '#1E1B4B', letterSpacing: -0.3 },
+   brandTagline: { fontSize: 11, color: '#6366F1', fontWeight: '500' },
    headerTitle: { fontSize: 26, fontWeight: '800', color: '#0F172A', letterSpacing: -0.5 },
 
    scroll: { paddingBottom: 48 },

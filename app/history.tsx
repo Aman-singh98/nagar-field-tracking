@@ -4,13 +4,13 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import {
-   View, Text, FlatList, StyleSheet, TouchableOpacity,
-   ActivityIndicator, RefreshControl, StatusBar,
+   View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, StatusBar, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useHistoryData } from '../hooks/useHistoryData';
 import { HistorySession } from '../types/map.types';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 // ─── Status colors matching your existing palette ────────────────────────────
 const STATUS_COLOR: Record<string, string> = {
@@ -106,8 +106,6 @@ const HistoryScreen: React.FC = () => {
    const { sessions, isLoading, error, refetch } = useHistoryData();
    const [expandedId, setExpandedId] = useState<string | null>(sessionId ?? null);
 
-   console.log("sessions in HistoryScreen=>>>>",sessions)
-
    // Auto-scroll to highlighted session on mount
    const listRef = React.useRef<FlatList>(null);
    useEffect(() => {
@@ -131,12 +129,7 @@ const HistoryScreen: React.FC = () => {
 
    // ── Loading state ──────────────────────────────────────────────────────────
    if (isLoading && sessions.length === 0) {
-      return (
-         <SafeAreaView style={S.center} edges={['top']}>
-            <ActivityIndicator size="large" color="#4F46E5" />
-            <Text style={S.loadingText}>Loading history…</Text>
-         </SafeAreaView>
-      );
+      return <LoadingSpinner message="Loading history…" />;
    }
 
    if (error) {
@@ -158,6 +151,19 @@ const HistoryScreen: React.FC = () => {
 
          {/* Header */}
          <View style={S.header}>
+            <View style={S.headerBrand}>
+               <View style={S.logoRing}>
+                  <Image
+                     source={require('../assets/icon-1024.png')}
+                     style={S.logoImage}
+                     resizeMode="contain"
+                  />
+               </View>
+               <View>
+                  <Text style={S.brandName}>CoCoTrack</Text>
+                  <Text style={S.brandTagline}>Field Management System</Text>
+               </View>
+            </View>
             <Text style={S.headerTitle}>History</Text>
             <Text style={S.headerSub}>Last 30 days</Text>
          </View>
@@ -194,6 +200,28 @@ const S = StyleSheet.create({
    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 32, backgroundColor: '#F5F1EB' },
 
    header: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 12, backgroundColor: '#F5F1EB' },
+   headerBrand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 10,
+   },
+   logoRing: {
+      width: 40,
+      height: 40,
+      borderRadius: 11,
+      backgroundColor: 'rgba(79,70,229,0.06)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#4F46E5',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      elevation: 3,
+   },
+   logoImage: { width: 30, height: 30, borderRadius: 8 },
+   brandName: { fontSize: 15, fontWeight: '800', color: '#1E1B4B', letterSpacing: -0.3 },
+   brandTagline: { fontSize: 11, color: '#6366F1', fontWeight: '500' },
    headerTitle: { fontSize: 26, fontWeight: '800', color: '#0F172A', letterSpacing: -0.5 },
    headerSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
 

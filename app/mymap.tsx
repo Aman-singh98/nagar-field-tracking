@@ -4,7 +4,7 @@
 
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import {
-   View, Text, StyleSheet, Platform, Animated, StatusBar,
+   View, Text, StyleSheet, Platform, Animated, StatusBar, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView, { WebViewMessageEvent } from 'react-native-webview';
@@ -223,6 +223,19 @@ const MyMapScreen: React.FC = () => {
 
          {/* Header */}
          <Animated.View style={[styles.header, { transform: [{ translateY: slideAnim }], opacity: fadeAnim }]}>
+            <View style={styles.headerBrand}>
+               <View style={styles.logoRing}>
+                  <Image
+                     source={require('../assets/icon-1024.png')}
+                     style={styles.logoImage}
+                     resizeMode="contain"
+                  />
+               </View>
+               <View>
+                  <Text style={styles.brandName}>CoCoTrack</Text>
+                  <Text style={styles.brandTagline}>Field Management System</Text>
+               </View>
+            </View>
             <Text style={styles.headerTitle}>My Route Map</Text>
             <Text style={styles.headerSub}>{allCenters.length} centers • tap pin for details</Text>
          </Animated.View>
@@ -269,8 +282,31 @@ const styles = StyleSheet.create({
    header: {
       paddingHorizontal: 20,
       paddingVertical: 14,
+      paddingBottom: 10,
       backgroundColor: '#F5F1EB',
    },
+   headerBrand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 10,
+   },
+   logoRing: {
+      width: 40,
+      height: 40,
+      borderRadius: 11,
+      backgroundColor: 'rgba(79,70,229,0.06)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#4F46E5',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      elevation: 3,
+   },
+   logoImage: { width: 30, height: 30, borderRadius: 8 },
+   brandName: { fontSize: 15, fontWeight: '800', color: '#1E1B4B', letterSpacing: -0.3 },
+   brandTagline: { fontSize: 11, color: '#6366F1', fontWeight: '500' },
    headerTitle: { fontSize: 24, fontWeight: '800', color: '#0F172A', letterSpacing: -0.5 },
    headerSub: { fontSize: 13, color: '#64748B', marginTop: 3 },
 

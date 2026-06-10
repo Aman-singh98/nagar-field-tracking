@@ -20,29 +20,17 @@ export const useVisitSocket = (
    const handlerRef = useRef<(payload: VisitUpdatedPayload) => void>(() => undefined);
 
    handlerRef.current = (payload: VisitUpdatedPayload) => {
-      console.log('[Socket] visit:updated received', payload);
-
       // Different assignment ka event — ignore karo
       if (assignmentId && payload.assignmentId !== assignmentId) return;
 
       // Backend ne visit reject kiya (e.g. minimum stay not met)
       if ((payload as any).rejected === true) {
-         console.log('[Socket] Visit rejected:', (payload as any).rejectionReason);
          updateCenterVisitStatus(payload.centerId, 'pending', null);   // lowercase
          toastService.show({
             type: 'error',
             message: `Visit rejected: ${(payload as any).rejectionReason ?? 'Try again'}`,
             duration: 4000,
          });
-         return;
-      }
-
-      const isVisited =
-         payload.status === 'visited' ||
-         (payload as any).outOfSequence === false;
-
-      if (!isVisited) {
-         console.log('[Socket] visit:updated ignored — not a visited event', payload);
          return;
       }
 
@@ -60,22 +48,17 @@ export const useVisitSocket = (
    };
 
    useEffect(() => {
-      console.log('[useVisitSocket] triggered — assignmentId:', assignmentId, 'isDutyActive:', isDutyActive);
-
       if (!assignmentId || !isDutyActive) {
-         console.log('[useVisitSocket] Skipping — disconnecting if connected');
          socketService.disconnect();
          return;
       }
 
-      console.log('[useVisitSocket] Connecting socket for assignment:', assignmentId);
       socketService.connect();
 
       const stableHandler = (payload: VisitUpdatedPayload) => handlerRef.current(payload);
       socketService.on('visit:updated', stableHandler);
 
       return () => {
-         console.log('[useVisitSocket] Cleanup — removing listener + disconnecting');
          socketService.off('visit:updated', stableHandler);
          socketService.disconnect();
       };

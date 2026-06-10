@@ -9,8 +9,7 @@ import {
    TouchableOpacity,
    StyleSheet,
    Animated,
-   Modal,
-   Platform,
+   Modal
 } from 'react-native';
 import { LocationPermissionStatus } from '../../types/permission';
 
@@ -45,7 +44,7 @@ const STATUS_CONFIG: Record<LocationPermissionStatus, {
       bg: '#FEE2E2',
       border: '#FCA5A5',
       label: 'Tracking OFF',
-      tooltip: 'Location is permanently blocked. Go to Settings → Nagar → Location to enable it.',
+      tooltip: 'Location is permanently blocked. Go to Settings → CoCoTrack → Location to enable it.',
    },
    undetermined: {
       color: '#6366F1',
