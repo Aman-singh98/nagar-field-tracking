@@ -9,6 +9,7 @@ interface Props {
 
 const VisitBadge: React.FC<Props> = ({ status }) => {
    const style = getVisitStyle(status);
+   console.log(style, "style");
    const scaleAnim = useRef(new Animated.Value(0.8)).current;
    const opacityAnim = useRef(new Animated.Value(0)).current;
 

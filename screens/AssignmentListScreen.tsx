@@ -79,8 +79,8 @@ useFocusEffect(
    const keyExtractor = useCallback((item: Assignment) => item.id, []);
 
    const totalStops = assignments.reduce((a, x) => a + x.routeCenters.length, 0);
-   const visitedCount = assignments.reduce((a, x) => a + x.routeCenters.filter(c => c.visitStatus === 'Visited').length, 0);
-   const missedCount = assignments.reduce((a, x) => a + x.routeCenters.filter(c => c.visitStatus === 'Missed').length, 0);
+   const visitedCount = assignments.reduce((a, x) => a + x.routeCenters.filter(c => c.visitStatus === 'visited').length, 0);
+   const missedCount = assignments.reduce((a, x) => a + x.routeCenters.filter(c => c.visitStatus === 'skipped').length, 0);
    const pct = totalStops > 0 ? Math.round((visitedCount / totalStops) * 100) : 0;
 
    // Header shrinks on scroll

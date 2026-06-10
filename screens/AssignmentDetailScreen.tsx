@@ -192,10 +192,9 @@ const AssignmentDetailScreen: React.FC = () => {
       );
 
       if (dist <= center.geofenceRadius) {
-        useAssignmentStore
-          .getState()
-          .updateCenterVisitStatus(center.id, "visited", new Date().toISOString());
-        socketService.markVisit(center.id, assignment.id);
+        // Backend handles visit detection via GPS → minStayEngine → visit:updated socket.
+        // Do NOT optimistically update store here — backend is the single source of truth.
+        console.log(`[Proximity] Inside geofence of "${center.name}" — backend will confirm via socket`);
       }
     });
   }, [lastLocation, isDutyActive]);

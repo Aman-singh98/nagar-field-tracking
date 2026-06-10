@@ -173,10 +173,7 @@ const SessionSummaryModal: React.FC<Props> = ({ visible, summary, onDismiss }) =
 
   const handleViewOnMap = useCallback(() => {
     onDismiss();
-    // Navigate to History screen for this session
-    if (summary?.assignmentId) {
-      router.push(`/(employee)/history?sessionId=${summary.assignmentId}`);
-    }
+    router.push('/mymap');
   }, [onDismiss, summary]);
 
   if (!summary) return null;

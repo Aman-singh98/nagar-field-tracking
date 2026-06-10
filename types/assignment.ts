@@ -1,6 +1,6 @@
 import { LatLng } from './location';
 
-export type VisitStatus = 'Visited' | 'Pending' | 'Missed';
+export type VisitStatus = 'visited' | 'pending' | 'skipped';
 
 export interface RouteCenter {
    id: string;
@@ -9,7 +9,10 @@ export interface RouteCenter {
    longitude: number;
    geofenceRadius: number; // in meters
    visitStatus: VisitStatus;
-   visitedAt?: string; // ISO 8601
+   visitedAt: string | null;
+   note?: string | null;
+   order?: number;
+   address?: string;
 }
 
 export interface Assignment {
@@ -18,8 +21,10 @@ export interface Assignment {
    employeeId: string;
    employeeName: string;
    date: string; // YYYY-MM-DD
-   status: 'Active' | 'Completed' | 'Pending';
+   status: 'pending' | 'in_progress' | 'completed' | 'skipped';
    routeCenters: RouteCenter[];
+   startedAt: string | null;
+   completedAt: string | null;
 }
 
 export interface AssignmentsResponse {

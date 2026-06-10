@@ -10,15 +10,15 @@ interface Props {
 }
 
 const STATUS_THEME = {
-   Visited: {
+   visited: {
       accent: '#16a34a', headerBg: '#F0FDF4', bar: '#16a34a',
       badgeBg: '#DCFCE7', badgeText: '#15803D',
    },
-   Missed: {
+   skipped: {
       accent: '#DC2626', headerBg: '#FFF1F2', bar: '#DC2626',
       badgeBg: '#FEE2E2', badgeText: '#B91C1C',
    },
-   Pending: {
+   pending: {
       accent: '#4F46E5', headerBg: '#EEF2FF', bar: '#4F46E5',
       badgeBg: '#E0E7FF', badgeText: '#3730A3',
    },
@@ -26,9 +26,9 @@ const STATUS_THEME = {
 
 const AssignmentCard: React.FC<Props> = ({ assignment, onPress }) => {
    const total = assignment.routeCenters.length;
-   const visited = assignment.routeCenters.filter(c => c.visitStatus === 'Visited').length;
-   const missed = assignment.routeCenters.filter(c => c.visitStatus === 'Missed').length;
-   const status = missed > 0 ? 'Missed' : visited === total && total > 0 ? 'Visited' : 'Pending';
+   const visited = assignment.routeCenters.filter(c => c.visitStatus === 'visited').length;
+   const skipped = assignment.routeCenters.filter(c => c.visitStatus === 'skipped').length;
+   const status = skipped > 0 ? 'skipped' : visited === total && total > 0 ? 'visited' : 'pending';
    const theme = STATUS_THEME[status];
    const pct = total > 0 ? (visited / total) * 100 : 0;
 
@@ -110,7 +110,6 @@ const styles = StyleSheet.create({
    accentBar: { width: 5 },
    inner: { flex: 1 },
 
-   // Colored header zone
    cardHeader: {
       paddingHorizontal: 14,
       paddingTop: 13,
@@ -146,7 +145,6 @@ const styles = StyleSheet.create({
    avatarLetter: { fontSize: 11, fontWeight: '800' },
    employeeName: { fontSize: 12, color: '#475569', fontWeight: '600' },
 
-   // Body
    body: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 },
 
    progressRow: {
