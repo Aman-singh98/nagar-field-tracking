@@ -91,8 +91,7 @@ TaskManager.defineTask(
 
       // ── Write to local queue first (guaranteed persistence) ──────────────────
       enqueuePoint(point);
-      // console.log('[BGTask] Point queued:', point.lat, point.lng);
-
+   
       // ── Optimistic upload — fire and forget ──────────────────────────────────
       syncPendingPoints().catch(() => {
          // Silent — offline scenario, sync will retry automatically

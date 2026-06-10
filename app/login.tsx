@@ -11,6 +11,7 @@ import {
    Alert,
    StatusBar,
    Animated,
+   Image,
 } from 'react-native';
 import React, { useState, useRef, useEffect } from 'react';
 import { router } from 'expo-router';
@@ -124,7 +125,7 @@ export default function LoginScreen() {
          style={styles.root}
          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-         <StatusBar barStyle="dark-content" backgroundColor="#EEF2FF" />
+         <StatusBar barStyle="dark-content" backgroundColor="#F5F1EB" />
          <ScrollView
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
@@ -137,12 +138,17 @@ export default function LoginScreen() {
                   { opacity: logoOpacity, transform: [{ scale: logoScale }] },
                ]}
             >
+               {/* App Icon */}
                <View style={styles.logoRing}>
-                  <View style={styles.logoCircle}>
-                     <Text style={styles.logoLetter}>N</Text>
-                  </View>
+                  <Image
+                     source={require('../assets/icon-1024.png')}
+                     style={styles.logoImage}
+                     resizeMode="contain"
+                  />
                </View>
-               <Text style={styles.brandName}>Nagar</Text>
+
+               {/* App Name */}
+               <Text style={styles.brandName}>CoCoTrack</Text>
                <Text style={styles.brandTagline}>Field Management System</Text>
                <Text style={styles.loginHint}>Sign in with your work account</Text>
             </Animated.View>
@@ -236,19 +242,19 @@ export default function LoginScreen() {
                )}
             </Animated.View>
 
-            <Text style={styles.footer}>Nagar © 2026 · All rights reserved</Text>
+            <Text style={styles.footer}>CoCoTrack © 2026 · All rights reserved</Text>
          </ScrollView>
       </KeyboardAvoidingView>
    );
 }
 
-// ─── Field input context (passes focus/blur without cloneElement) ─────────────
+// ─── Field input context ──────────────────────────────────────────────────────
 const FieldInputContext = React.createContext<{
    onFocus: () => void;
    onBlur: () => void;
 }>({ onFocus: () => { }, onBlur: () => { } });
 
-// ─── FieldTextInput — reads focus/blur from context ──────────────────────────
+// ─── FieldTextInput ───────────────────────────────────────────────────────────
 const FieldTextInput: React.FC<React.ComponentProps<typeof TextInput>> = (props) => {
    const { onFocus, onBlur } = React.useContext(FieldInputContext);
    return (
@@ -267,8 +273,6 @@ interface FieldProps {
    icon: string;
    error: string;
    rightAction?: React.ReactNode;
-   onFocus?: () => void;
-   onBlur?: () => void;
    children: React.ReactNode;
 }
 
@@ -285,7 +289,6 @@ const Field: React.FC<FieldProps> = ({ label, icon, error, rightAction, children
       outputRange: [error ? '#EF4444' : '#E8EDF5', error ? '#EF4444' : '#4F46E5'],
    });
 
-   // Pass focus/blur handlers down via context on the View itself
    return (
       <View style={fieldStyles.group}>
          <Text style={fieldStyles.label}>{label}</Text>
@@ -336,7 +339,7 @@ const fieldStyles = StyleSheet.create({
    errorText: { fontSize: 12, color: '#EF4444', fontWeight: '500' },
 });
 
-// ─── Loading dots (button state) ──────────────────────────────────────────────
+// ─── Loading dots ─────────────────────────────────────────────────────────────
 const LoadingDots: React.FC = () => {
    const d1 = useRef(new Animated.Value(0)).current;
    const d2 = useRef(new Animated.Value(0)).current;
@@ -384,30 +387,32 @@ const styles = StyleSheet.create({
    // Brand
    brandSection: { alignItems: 'center', marginBottom: 32 },
    logoRing: {
-      width: 80,
-      height: 80,
+      width: 100,
+      height: 100,
       borderRadius: 28,
-      backgroundColor: 'rgba(79,70,229,0.12)',
+      backgroundColor: 'rgba(79,70,229,0.06)',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 14,
-   },
-   logoCircle: {
-      width: 62,
-      height: 62,
-      borderRadius: 20,
-      backgroundColor: '#4F46E5',
-      alignItems: 'center',
-      justifyContent: 'center',
       shadowColor: '#4F46E5',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.4,
-      shadowRadius: 12,
+      shadowOpacity: 0.15,
+      shadowRadius: 16,
       elevation: 8,
    },
-   logoLetter: { fontSize: 28, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
-   brandName: { fontSize: 26, fontWeight: '800', color: '#1E1B4B', letterSpacing: -0.5 },
+   logoImage: {
+      width: 80,
+      height: 80,
+      borderRadius: 20,
+   },
+   brandName: {
+      fontSize: 28,
+      fontWeight: '800',
+      color: '#1E1B4B',
+      letterSpacing: -0.5,
+   },
    brandTagline: { fontSize: 13, color: '#6366F1', marginTop: 3, fontWeight: '500' },
+   loginHint: { fontSize: 12, color: '#94a3b8', marginTop: 6, fontWeight: '400' },
 
    // Card
    card: {
@@ -424,7 +429,6 @@ const styles = StyleSheet.create({
    },
    cardTitle: { fontSize: 22, fontWeight: '800', color: '#0F172A', marginBottom: 4, letterSpacing: -0.3 },
    cardSub: { fontSize: 14, color: '#94a3b8', marginBottom: 26 },
-   loginHint: { fontSize: 12, color: '#94a3b8', marginTop: 6, fontWeight: '400' },
 
    // Input
    input: { flex: 1, fontSize: 15, color: '#111827', height: '100%' },

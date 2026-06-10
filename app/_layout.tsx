@@ -107,8 +107,8 @@ export default function RootLayout() {
       const check = async () => {
          if (Platform.OS === 'web') return;
          await new Promise(resolve => setTimeout(resolve, 2000));
-         const tasks = await TaskManager.getRegisteredTasksAsync();
-         console.log('[Day71] Registered tasks:', JSON.stringify(tasks, null, 2));
+         // const tasks = await TaskManager.getRegisteredTasksAsync();
+         // console.log('[Day71] Registered tasks:', JSON.stringify(tasks, null, 2));
       };
       check();
    }, []);

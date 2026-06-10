@@ -1,21 +1,37 @@
 {
 	"expo": {
-		"scheme": "admindashboard",
-		"name": "AdminDashboard",
-		"slug": "AdminDashboard",
+		"scheme": "cocotrack",
+		"name": "CoCoTrack",
+		"slug": "CoCoTrack",
 		"version": "1.0.0",
 		"orientation": "portrait",
-		"icon": "./assets/icon.png",
+		"icon": "./assets/icon-1024.png",
 		"userInterfaceStyle": "light",
 		"newArchEnabled": true,
 		"splash": {
-			"image": "./assets/splash-icon.png",
+			"image": "./assets/icon-1024.png",
 			"resizeMode": "contain",
 			"backgroundColor": "#ffffff"
 		},
 		"ios": {
 			"googleServicesFile": "./GoogleService-Info.plist",
-			"supportsTablet": true
+			"supportsTablet": true,
+			"icon": "./assets/icon-1024.png",
+			"icons": {
+				"20x20": "./assets/icon-20.png",
+				"29x29": "./assets/icon-29.png",
+				"40x40": "./assets/icon-40.png",
+				"58x58": "./assets/icon-58.png",
+				"60x60": "./assets/icon-60.png",
+				"76x76": "./assets/icon-76.png",
+				"80x80": "./assets/icon-80.png",
+				"87x87": "./assets/icon-87.png",
+				"120x120": "./assets/icon-120.png",
+				"152x152": "./assets/icon-152.png",
+				"167x167": "./assets/icon-167.png",
+				"180x180": "./assets/icon-180.png",
+				"1024x1024": "./assets/icon-1024.png"
+			}
 		},
 		"android": {
 			"googleServicesFile": "./google-services.json",
@@ -25,12 +41,12 @@
 				}
 			},
 			"adaptiveIcon": {
-				"foregroundImage": "./assets/adaptive-icon.png",
+				"foregroundImage": "./assets/android-xxxhdpi.png",
 				"backgroundColor": "#ffffff"
 			},
 			"edgeToEdgeEnabled": true,
 			"predictiveBackGestureEnabled": false,
-			"package": "com.aman_singh001.AdminDashboard",
+			"package": "com.aman_singh001.CoCoTrack",
 			"permissions": [
 				"ACCESS_FINE_LOCATION",
 				"ACCESS_COARSE_LOCATION",
@@ -40,7 +56,7 @@
 			]
 		},
 		"web": {
-			"favicon": "./assets/favicon.png",
+			"favicon": "./assets/icon-40.png",
 			"bundler": "metro"
 		},
 		"plugins": [

@@ -16,7 +16,7 @@ import { router } from 'expo-router';
 const SECTIONS = [
    {
       title: '1. Information We Collect',
-      body: `We collect the following data when you use the Nagar Field Management app:\n\n• GPS location coordinates (foreground only, while the app is open)\n• Assignment and route completion records\n• Visit timestamps at route stops\n• Device information for crash reporting`,
+      body: `We collect the following data when you use the CoCoTrack Field Management app:\n\n• GPS location coordinates (foreground only, while the app is open)\n• Assignment and route completion records\n• Visit timestamps at route stops\n• Device information for crash reporting`,
    },
    {
       title: '2. How We Use Your Data',
@@ -28,11 +28,11 @@ const SECTIONS = [
    },
    {
       title: '4. Your Rights',
-      body: `You have the right to:\n\n• Access a copy of your personal data\n• Request correction of inaccurate records\n• Request deletion of your data (subject to employer retention policy)\n• Withdraw consent — this will disable location tracking features\n\nTo exercise these rights, contact your HR department or email privacy@nagar.dev`,
+      body: `You have the right to:\n\n• Access a copy of your personal data\n• Request correction of inaccurate records\n• Request deletion of your data (subject to employer retention policy)\n• Withdraw consent — this will disable location tracking features\n\nTo exercise these rights, contact your HR department or email privacy@cocotrack.dev`,
    },
    {
       title: '5. Location Permission',
-      body: `Nagar requests foreground location permission only. We do NOT request background location. Your location is only recorded when the app is actively open. You can revoke permission at any time in your device Settings.`,
+      body: `CoCoTrack requests foreground location permission only. We do NOT request background location. Your location is only recorded when the app is actively open. You can revoke permission at any time in your device Settings.`,
    },
    {
       title: '6. Third-Party Services',
@@ -48,7 +48,7 @@ const SECTIONS = [
    },
    {
       title: '9. Contact',
-      body: `Questions about this policy?\nEmail: privacy@nagar.dev\nNagar Technologies, India`,
+      body: `Questions about this policy?\nEmail: privacy@cocotrack.dev\nCoCoTrack Technologies, India`,
    },
 ];
 
@@ -88,7 +88,7 @@ const PrivacyPolicyScreen: React.FC = () => {
             ))}
 
             <View style={styles.footer}>
-               <Text style={styles.footerText}>© 2026 Nagar Technologies. All rights reserved.</Text>
+               <Text style={styles.footerText}>© 2026 CoCoTrack Technologies. All rights reserved.</Text>
             </View>
          </ScrollView>
       </View>

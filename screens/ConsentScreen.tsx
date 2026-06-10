@@ -13,6 +13,7 @@ import {
    Platform,
    StatusBar,
    Linking,
+   Image,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useConsentStore } from '../store/consentStore';
@@ -85,11 +86,15 @@ const ConsentScreen: React.FC = () => {
          {/* ── Purple header ─────────────────────────────────────────── */}
          <Animated.View style={[styles.header, { opacity: headerAnim }]}>
             <View style={styles.logoRing}>
-               <Text style={styles.logoLetter}>N</Text>
+               <Image
+                  source={require('../assets/icon-1024.png')}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+               />
             </View>
             <Text style={styles.headerTitle}>Before we begin</Text>
             <Text style={styles.headerSub}>
-               Nagar collects the following data to enable field tracking.
+               CoCoTrack collects the following data to enable field tracking.
                Please review how your data is used.
             </Text>
          </Animated.View>
@@ -206,15 +211,24 @@ const styles = StyleSheet.create({
       alignItems: 'center',
    },
    logoRing: {
-      width: 64,
-      height: 64,
-      borderRadius: 20,
+      width: 100,
+      height: 100,
+      borderRadius: 28,
       backgroundColor: 'rgba(255,255,255,0.2)',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 16,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.15,
+      shadowRadius: 16,
+      elevation: 8,
    },
-   logoLetter: { fontSize: 28, fontWeight: '800', color: '#fff' },
+   logoImage: {
+      width: 80,
+      height: 80,
+      borderRadius: 20,
+   },
    headerTitle: {
       fontSize: 24,
       fontWeight: '800',

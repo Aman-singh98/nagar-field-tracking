@@ -152,10 +152,8 @@ export const startConnectivityListener = (): (() => void) => {
 const uploadPoint = async (payload: LocationPostPayload): Promise<boolean> => {
   try {
     const res = await client.post("/locations", payload);
-    // console.log("[Sync] Upload response:", JSON.stringify(res.data));
     return true;
-  } catch (error: any) {
-    console.log("[Sync] Upload failed:", error?.response?.data); 
+  } catch (error: any) { 
     // 409 = duplicate pointId — backend already has this point
     if (error?.status === 409) return true;
     // Any other error — network failure, server error, etc.

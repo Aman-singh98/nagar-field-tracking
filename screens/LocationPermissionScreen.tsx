@@ -1,6 +1,4 @@
 // screens/LocationPermissionScreen.tsx
-// Shown when location permission is denied or blocked.
-// "Blocked" = user must go to device Settings. "Denied" = we can re-request.
 
 import React, { useRef, useEffect } from 'react';
 import {
@@ -11,7 +9,7 @@ import {
    Animated,
    Platform,
    Linking,
-   StatusBar,
+   StatusBar
 } from 'react-native';
 import { useLocationPermission } from '../hooks/useLocationPermission';
 
@@ -93,15 +91,15 @@ const LocationPermissionScreen: React.FC<Props> = ({ onGranted }) => {
             {/* Description */}
             <Text style={styles.description}>
                {isBlocked
-                  ? `Nagar needs location access to verify field visits, but it has been permanently denied.\n\nPlease go to Settings → Nagar → Location and set it to "While Using the App".`
-                  : `Nagar needs access to your location to:\n\n• Verify that you've visited each route stop\n• Show your position on the manager's Live Map\n\nYour location is only tracked while the app is open.`}
+                  ? `CoCoTrack needs location access to verify field visits, but it has been permanently denied.\n\nPlease go to Settings → CoCoTrack → Location and set it to "While Using the App".`
+                  : `CoCoTrack needs access to your location to:\n\n• Verify that you've visited each route stop\n• Show your position on the manager's Live Map\n\nYour location is only tracked while the app is open.`}
             </Text>
 
             {/* Steps for blocked */}
             {isBlocked && (
                <View style={styles.stepsCard}>
                   <StepRow num="1" text="Open your device Settings" />
-                  <StepRow num="2" text='Find "Nagar" in the app list' />
+                  <StepRow num="2" text='"CoCoTrack" in the app list' />
                   <StepRow num="3" text='Tap "Location"' />
                   <StepRow num="4" text='"While Using the App"' />
                </View>

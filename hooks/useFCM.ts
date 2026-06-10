@@ -23,7 +23,6 @@ import client from '../api/client';
 const registerTokenWithBackend = async (token: string): Promise<void> => {
    try {
       await client.post('/users/fcm-token', { fcmToken: token });
-      console.log('[FCM] Token registered with backend');
    } catch (err) {
       console.warn('[FCM] Failed to register token:', err);
    }
@@ -67,9 +66,6 @@ export const useFCM = (): void => {
          unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
             const title = remoteMessage.notification?.title ?? 'Alert';
             const body = remoteMessage.notification?.body ?? '';
-
-            console.log('[FCM] Foreground notification:', title, body);
-
             // Show native alert banner
             Alert.alert(title, body, [{ text: 'OK' }]);
          });
@@ -77,7 +73,6 @@ export const useFCM = (): void => {
          // ── Step 5: Background notification tap handler ────────────────────
          // App opened from background by tapping notification
          messaging().onNotificationOpenedApp((remoteMessage) => {
-            console.log('[FCM] Opened from background:', remoteMessage.data);
             // Future: navigate to alerts panel
             // router.push('/alerts');
          });
