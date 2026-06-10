@@ -26,7 +26,7 @@ const VISIT_STYLES: Record<VisitStatus, VisitStyle> = {
       border: '#FCA5A5',
       text: '#DC2626',
       label: 'Skipped',
-   },
+   }
 };
 
 export const getVisitStyle = (status: VisitStatus): VisitStyle => {
