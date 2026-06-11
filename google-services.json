@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:229810819103:android:2a398da1a4e6ef3b6f852a",
+        "mobilesdk_app_id": "1:229810819103:android:044b9a0e7fb2940e6f852a",
         "android_client_info": {
-          "package_name": "com.aman_singh001.AdminDashboard"
+          "package_name": "com.amansingh.cocotrack"
         }
       },
       "oauth_client": [],
